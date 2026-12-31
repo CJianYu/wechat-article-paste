@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>贴读 · 公众号文章</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;width:366px;color:#143d35;background:#f8f9f3;font:14px/1.6 system-ui,"PingFang SC",sans-serif}
+header,footer,label,section div{display:flex;align-items:center;justify-content:space-between}
+header{padding:19px 21px 15px}header strong{margin-right:auto;font-size:18px;letter-spacing:1px}
+svg{width:31px;height:31px;margin-right:9px}small{font-size:11px;color:#58736b}
+header small{font-weight:600;border:1px solid #d5e2d5;border-radius:20px;padding:3px 9px}
+main{padding:0 21px}h1{margin:0 0 4px;font-size:21px;letter-spacing:-.6px}p{color:#536b64;margin:0;font-size:13px}
+label{margin:4px 0 18px;cursor:pointer;background:#123f37;border-radius:15px;padding:15px;color:white}
+label p{color:#d4e4de;margin-top:4px;font-size:12px}label strong{font-size:15px}
+input[type=checkbox]{appearance:none;background:#68827b;border-radius:20px;width:38px;height:23px;flex:none;padding:3px;cursor:pointer}
+input[type=checkbox]:after{content:"";display:block;width:17px;height:17px;border-radius:50%;background:white;transition:transform .18s}
+input:checked[type=checkbox]{background:#bdec73}input:checked[type=checkbox]:after{background:#123f37;transform:translateX(15px)}
+input[type=url],textarea{border:1px solid #ced9d2;border-radius:10px;padding:11px 12px;background:white;font:13px/1.6 system-ui;color:#122f2c;width:100%;margin:10px 0}
+:focus-visible{outline:3px solid #7fbca6;outline-offset:2px}
+button{font:600 14px system-ui;border:0;cursor:pointer;border-radius:10px;color:white;background:#184d3f;min-height:40px;width:100%}
+button:hover{background:#216651}button:disabled{opacity:.6;cursor:wait}
+footer{padding:15px 21px;gap:12px}a{color:#185142;flex:none;font-size:12px}
+#status{margin-top:9px;color:#983e22}#status:empty{display:none}
+section{margin:14px 0 4px}textarea{height:126px;resize:none;margin:8px 0;font-size:12px}section div{gap:8px}
+#save{background:#dfebde;color:#193f33}#details{color:#2e5647;font-weight:600}
+</style>
+<header>
+<svg viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="32" fill="#123f37"/>
+<path d="M28 30h29c11 0 17 6 17 17v52c-9-6-13-7-22-7H28z" fill="#f8f9e9"/>
+<path d="M61 102V55c0-20 16-29 44-32v36c0 23-13 35-44 43Z" fill="#bdec73"/>
+<path d="M61 102c1-21 11-43 28-59M38 46h12m-12 14h8" stroke="#123f37" stroke-width="6" stroke-linecap="round" fill="none"/></svg>
+<strong>贴读</strong><small>本地解析</small>
+</header>
+<main>
+<label><span><strong>在 AI 输入框里自动展开</strong><p>单独粘贴一条公众号链接，确认后自己发送。</p></span>
+<input type="checkbox" id="enabled" aria-label="自动展开" role="switch" disabled></label>
+<h1>读取一篇文章</h1>
+<p>也可以在这里预览，再复制到任意 AI。</p>
+<form id="form">
+<input aria-label="公开公众号链接" id="url" type="url" required placeholder="https://mp.weixin.qq.com/s/…" autocomplete="off" spellcheck="false">
+<button id="read">读取正文</button>
+</form>
+<p id="status" role="status"></p>
+<section id="result" hidden>
+<p id="details"></p>
+<textarea readonly id="draft" aria-label="正文预览"></textarea>
+<div><button id="copy">复制草稿</button><button id="save">保存 TXT</button></div>
+</section>
+</main>
+<footer><small>仅限公开图文。填入后，AI 网站可以读取草稿。</small><a href="https://github.com/CJianYu/wechat-article-paste" target="_blank" rel="noreferrer">使用说明 ↗</a></footer>
+<script src="common.js"></script><script src="popup.js"></script>
+</html>
