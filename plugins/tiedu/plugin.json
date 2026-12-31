@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tiedu",
+  "version": "0.2.0",
+  "description": "贴读 · 收到微信公众号公开图文链接后，在本机读取文章并把带出处的正文返回给 AI。需预装 uv。"
+}
