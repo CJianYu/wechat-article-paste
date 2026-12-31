@@ -1,0 +1,24 @@
+name: Offline browser tests
+on:
+  push:
+    branches: [main]
+    paths: ['*.js', '*.cjs', '*.html', 'manifest.json', '.github/workflows/test.yml']
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check scripts
+        run: |
+          for file in *.js *.cjs; do node --check "$file"; done
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+      - name: Run synthetic articles on a loopback page
+        run: |
+          export CHROMIUM="$(command -v chromium || command -v chromium-browser)"
+          test -x "$CHROMIUM"
+          xvfb-run -a node browser-test.cjs
