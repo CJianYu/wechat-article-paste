@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>贴读 · 离线自检</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f4;color:#153a30;font:15px/1.6 system-ui,sans-serif}
+main{max-width:650px;margin:5vh auto;padding:0 18px 24px}
+header,li{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:26px;letter-spacing:-.5px;margin:6px 0}
+p{margin:0;color:#586d65;font-size:14px}
+ol{padding:0;margin:22px 0;background:white;border:1px solid #d9e5de;border-radius:16px;overflow:hidden}
+li{padding:10px 18px}
+li+li{border-top:1px solid #edf1ee}
+b{color:#087443;font-size:13px;white-space:nowrap}
+output{background:#134835;color:white;border-radius:12px;padding:8px 15px;font-weight:600;white-space:nowrap}
+.bad{background:#fff0eb;color:#8b2917}
+.bad b{color:inherit}
+small{display:block}
+@media(max-width:440px){body{font-size:14px}h1{font-size:21px}li{padding:9px 12px}output{padding:6px 9px}}
+</style>
+<main>
+<header><h1>贴读 · 离线自检</h1><output id="score" aria-live="polite">等待运行</output></header>
+<p>以下测试只用虚构文章，在本地验证链接识别、正文提取和草稿生成。</p>
+<ol id="rows"></ol>
+<p>请从解压目录直接打开本页。通过自检仅说明这些样例符合预期，微信在线访问和 AI 输入框仍需单独验证。</p>
+</main>
+<script src="common.js"></script>
+<script src="reader.js"></script>
+<script>
+(() => {
+  const rows = document.getElementById('rows');
+  const score = document.getElementById('score');
+  const link = 'https://mp.weixin.qq.com/s/DemoOnly0001';
+  const base = '<h1 id="activity-name">风过桥</h1><a id="js_name">白鹭手记</a>';
+  const body = s => base + '<div id="js_content">' + s + '</div>';
+  const sample = body('<p>第一段。</p><img alt="芦苇"><p>最后一段。</p>');
+  const embedded = "<script>window.cgiDataNew={title:'夜',content_noencode:'\\x3cp\\x3e月亮。\\x3c/p\\x3e'};<\/script>";
+  const parse = s => LeafExtract.parse(s);
+  function refused(s, expected) {
+    try { parse(s); } catch (err) { return expected.test(err.message); }
+    return false;
+  }
+  const cases = [
+    ['清理分享参数', () => Leaf.articleURL(link + '?scene=2#rd') === link],
+    ['识别带参数的长链接', () => {
+      const long = 'https://mp.weixin.qq.com/s?__biz=TestOnly&mid=1&idx=1&sn=demo123';
+      return Leaf.articleURL(long + '&scene=99') === long;
+    }],
+    ['拒绝仿冒域名', () => !Leaf.articleURL(link.replace('.com/', '.com.example/'))],
+    ['拒绝携带身份凭据的链接', () => !Leaf.articleURL(link + '?pass_ticket=dummy')],
+    ['保留标题、公众号和末段', () => {
+      const a = parse(sample);
+      return a.title === '风过桥' && a.account === '白鹭手记' && a.text.endsWith('最后一段。');
+    }],
+    ['按原文顺序标记图片', () => parse(sample).images === 1 && /第一段[\s\S]*图片[\s\S]*最后一段/.test(parse(sample).text)],
+    ['保留代码缩进', () => parse(body('<pre>if ok:\n    run()</pre>')).text.includes('\n    run()')],
+    ['提取静态内嵌正文', () => parse(embedded).text === '月亮。'],
+    ['正文冲突时停止', () => refused(embedded + sample, /不完整|不一致/)],
+    ['识别安全验证页', () => refused('<p>环境异常，请完成验证后继续访问</p>', /验证/)],
+    ['拒绝付费试读片段', () => refused(sample + '<button>付费阅读</button>', /付费/)],
+    ['拒绝仅含图片的文章', () => refused(body('<img>'), /图片/)],
+    ['不把摘要当正文', () => refused('<meta property="og:description" content="摘录">', /正文/)],
+    ['草稿包含原文地址与末段', () => {
+      const draft = Leaf.compose(parse(sample), link);
+      return draft.includes(link) && draft.endsWith('最后一段。');
+    }]
+  ];
+  let pass = 0;
+  for (const [name, run] of cases) {
+    const row = document.createElement('li');
+    const label = document.createElement('span');
+    const badge = document.createElement('b');
+    label.textContent = name;
+    let ok = false;
+    try { ok = run(); } catch (err) {
+      const error = document.createElement('small');
+      error.textContent = err.message;
+      label.append(error);
+    }
+    if (ok) pass++; else row.className = 'bad';
+    badge.textContent = ok ? '通过' : '失败';
+    row.append(label, badge);
+    rows.append(row);
+  }
+  score.textContent = pass + ' / ' + cases.length + ' 通过';
+  if (pass !== cases.length) score.className = 'bad';
+})();
+</script>
+</html>
