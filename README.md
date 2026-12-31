@@ -7,10 +7,20 @@
 | 场景 | 选哪个 |
 | --- | --- |
 | 把消息发给 AI，由它读取链接 | [桌面 MCP 插件](#mcp)，适用于能运行本地工具的客户端 |
+| 让已连接的 ChatGPT 网页对话调用工具 | [网页 MCP 接口](web/README.md)，需要自己的私有 Site 以及插件权限 |
 | 在 ChatGPT、Claude、Gemini 等网页粘贴链接 | [Chrome 扩展](#chrome)，无需配置 MCP |
 | 用自己的 Agent 读取文章 | [命令行和 stdio](#stdio)，可取 Markdown 或 JSON |
 
 **实测范围**　自动化用例只用虚构文章。识别出跳转、验证、拒绝访问、付费或正文冲突时会停止。你所用网络能否得到特定文章、动态模板是否完整、各家 AI 是否主动调用工具，均需单独验证。
+
+<a id="web"></a>
+## 网页 MCP 接口 v0.3.0
+
+已通过 ChatGPT Sites 的私有插件验证工具发现和调用。网页版会从托管环境直接请求微信公开页面，不用上传 HTML。个人账号的插件仅供本人使用，其他用户需在自己的账号部署并连接。详见[构建与安装说明](web/README.md)。
+
+**真实访问记录**　2026-12-31，从 ChatGPT 对话调用工具测试 1 篇公开文章，微信返回 HTTP 302，跳转到验证页。工具返回 `verification_required`，获得 0 段正文。这个样本无法说明其他链接的成功率。请先用已知标题和末段的文章验证你的实际网络。
+
+[网页端自动化测试](https://github.com/CJianYu/wechat-article-paste/actions/workflows/web-mcp.yml) 使用模拟响应，不向微信发起请求。测试通过只说明接口、校验和解析逻辑符合预期。
 
 <a id="mcp"></a>
 ## 桌面 MCP 插件 v0.2.0
@@ -134,6 +144,8 @@ CHROMIUM="$(command -v chromium)" xvfb-run -a node browser-test.cjs
 欢迎用 [Issues](https://github.com/CJianYu/wechat-article-paste/issues) 反馈。请附浏览器版本、AI 网站域名、步骤、错误提示以及缺失内容的类型。请勿提交聊天记录、登录信息、文章全文或带身份参数的链接。回归测试请使用自编内容。
 
 ## English
+
+**Web MCP.** The [private Sites version](web/README.md) can be called from a connected ChatGPT account. In one live trial, WeChat returned an HTTP 302 verification redirect and no article text. The offline tests cannot predict live availability.
 
 **Local MCP plugin.** With uv and a compatible Codex CLI installed, run the two installation commands [above](#mcp). In a new local session ask the agent to call `read_wechat_article` with a public URL. For other stdio clients see [the JSON configuration](#stdio). Follow each returned cursor until it is null. Desktop tools do not carry over to web chats.
 
