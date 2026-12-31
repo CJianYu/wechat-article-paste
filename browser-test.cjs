@@ -27,7 +27,8 @@ async function test() {
     assert.deepEqual(manifest.permissions,['offscreen','storage']);
     // The test copy cannot load remote content, even if a fixture fails.
     manifest.host_permissions = [];
-    manifest.content_scripts[0].matches = ['http://127.0.0.1/*'];
+    // Match the exact ephemeral port used by the worker's origin check.
+    manifest.content_scripts[0].matches = [origin+'/*'];
     manifest.content_security_policy.extension_pages =
       manifest.content_security_policy.extension_pages.replace('connect-src https://mp.weixin.qq.com',"connect-src 'none'");
     fs.writeFileSync(path.join(ext,'manifest.json'),JSON.stringify(manifest));
@@ -68,6 +69,8 @@ async function test() {
     await ctx.grantPermissions(['clipboard-read','clipboard-write'],{origin});
     await page.bringToFront();
     await page.goto(origin);
+    // Report only test output on the synthetic chat page.
+    page.on('console', msg => { if (msg.type()==='error') console.error(msg.text()); });
     async function paste(selector,text) {
       await page.locator(selector).focus();
       await page.evaluate(s=>navigator.clipboard.writeText(s),text);
@@ -77,6 +80,7 @@ async function test() {
     assert.equal(await page.locator('#chat').inputValue(),'普通粘贴');
     await page.locator('#chat').fill('');
     await paste('#chat',link+'?scene=2#rd');
+    assert.ok(!(await page.locator('#chat').inputValue()).includes('OfflineFixtureDemo?'), 'Unexpanded link');
     await page.waitForFunction(()=>document.querySelector('#chat').value.endsWith('末行记号。'));
     assert.ok(!(await page.locator('#chat').inputValue()).includes('scene=2'));
     await paste('#rich',link);
