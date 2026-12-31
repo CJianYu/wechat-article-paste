@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "贴读 · 公众号文章转 AI 草稿",
+  "short_name": "贴读",
+  "version": "0.1.0",
+  "minimum_chrome_version": "116",
+  "description": "把单独粘贴的公开微信公众号链接展开为带来源的文字草稿。支持多家 AI 网页，本地解析，不自动发送。",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "贴读 · 读取公众号链接"
+  },
+  "permissions": [
+    "offscreen",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://mp.weixin.qq.com/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://chat.deepseek.com/*",
+        "https://www.doubao.com/*",
+        "https://www.kimi.com/*"
+      ],
+      "js": [
+        "common.js",
+        "paste.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src https://mp.weixin.qq.com; object-src 'none'; base-uri 'none'; frame-src 'none'"
+  }
+}
