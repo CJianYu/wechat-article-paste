@@ -1,0 +1,22 @@
+name: Web MCP offline checks
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'common.js', 'reader.js', '.github/workflows/web-mcp.yml']
+permissions:
+  contents: read
+jobs:
+  parser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run the stateless reader with synthetic articles
+        run: |
+          node web/build.mjs
+          node web/test.mjs
