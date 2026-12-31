@@ -1,0 +1,12 @@
+{
+  "name": "tiedu-tools",
+  "interface": {"displayName": "贴读 · Tiedu"},
+  "plugins": [
+    {
+      "name": "tiedu",
+      "source": {"source": "local", "path": "./plugins/tiedu"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Productivity"
+    }
+  ]
+}
