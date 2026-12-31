@@ -1,0 +1,23 @@
+name: Tiedu MCP offline checks
+on:
+  push:
+    branches: [main]
+    paths: ['plugins/tiedu/**', '.agents/plugins/marketplace.json', 'test_tiedu.py', '.github/workflows/tiedu.yml']
+permissions:
+  contents: read
+jobs:
+  mcp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install dependencies declared by the plugin
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check uv
+          .venv/bin/uv run --script plugins/tiedu/tiedu.py check
+      - name: Check URL validation, article extraction and the stdio client
+        run: |
+          .venv/bin/uv run --no-project --with mcp==1.29.0 --with httpx==0.28.1 --with lxml==6.1.1 python -B test_tiedu.py -v
