@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>贴读 · 公众号文章阅读器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142e29;background:#f5f7f4;font:16px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+header,main{width:min(870px,calc(100% - 40px));margin:auto}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d4dfd7;padding:23px 0}
+.brand,a,button,summary{display:inline-flex;align-items:center;gap:9px}.brand{font-weight:700;font-size:22px;letter-spacing:.04em}svg{flex-shrink:0}
+a,summary{color:#385e53;font-size:15px;text-decoration:none}a:hover,summary:hover{color:#0a6849;text-decoration:underline}
+main{margin-top:clamp(50px,11vh,114px);padding-bottom:65px}
+h1,h2{margin:0;font-weight:650;letter-spacing:-.04em;line-height:1.35}h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(23px,4vw,31px)}
+p{margin:12px 0}main>p,#meta,small,details{color:#51675f}
+form{display:flex;gap:10px;padding:9px;background:white;border:1px solid #abc0b4;border-radius:16px;box-shadow:0 7px 22px #16312608;margin-top:31px}
+form:focus-within{outline:3px solid #4b856333;border-color:#326e58}input,button{font:inherit;color:inherit}
+input{min-width:0;flex:1;outline:0;border:none;padding:12px;background:none}input::placeholder{color:#6a7f74}button{cursor:pointer;border-radius:10px;border:1px solid #ccdad1;padding:9px 19px;justify-content:center;background:white;font-weight:500}
+button:hover{background:#f2f6f2}button:disabled{opacity:.65;cursor:wait}form button{background:#174f40;color:white;border:none;padding-inline:26px}form button:hover{background:#0a392c}
+small{display:block;font-size:14px;margin-top:12px}
+#message{font-size:15px;color:#225444;white-space:pre-wrap}#message:empty{display:none}#message.error{background:#fff1e7;border-radius:10px;color:#903b20;padding:12px 18px}
+article{background:white;border:1px solid #dbe4df;border-radius:18px;margin-top:32px;padding:clamp(20px,5vw,44px);overflow-wrap:anywhere}#meta{font-size:15px;margin:10px 0}#warnings{font-size:15px;color:#8c491c}
+#text{font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif;font-size:18px;line-height:1.95;white-space:pre-wrap;margin-top:25px;padding-top:26px;border-top:1px solid #dbe4df}
+#buttons{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}#buttons button{font-size:15px}
+details{margin-top:48px;padding:20px 0 12px;border-top:1px solid #d4dfd7}summary{cursor:pointer;display:flex;justify-content:space-between;font-weight:550}summary::after{content:'+';font:24px/1 system-ui}details[open] summary::after{content:'−'}details p{font-size:15px}
+*:focus-visible:not(input){outline:3px solid #447a5c;outline-offset:4px}
+@media(max-width:560px){header{padding:17px 0}main{margin-top:44px}form{display:grid;grid-template-columns:100%;gap:3px}form button{padding:12px 8px}.brand{font-size:20px}details{margin-top:32px}#text{font-size:17px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg width="34" height="34" viewBox="0 0 128 128" aria-hidden="true"><rect width="128" height="128" rx="32" fill="#123f37"/><path d="M28 30h29c11 0 17 6 17 17v52c-9-6-13-7-22-7H28z" fill="#f8f9e9"/><path d="M61 102V55c0-20 16-29 44-32v36c0 23-13 35-44 43Z" fill="#bdec73"/><path d="M61 102c1-21 11-43 28-59M38 46h12m-12 14h8" stroke="#123f37" stroke-width="6" stroke-linecap="round" fill="none"/></svg>贴读</div>
+<a href="https://github.com/CJianYu/wechat-article-paste" rel="noreferrer" target="_blank">GitHub 源码</a>
+</header>
+<main>
+<h1>读一篇公众号文章</h1>
+<p>粘贴公开图文链接，提取标题、出处与正文。也可以在已连接的 AI 对话中直接发链接。</p>
+<form id="form">
+<input id="url" type="url" inputmode="url" placeholder="https://mp.weixin.qq.com/s/…" maxlength="4096" aria-label="微信公众号文章链接" autocapitalize="off" autocomplete="off" required>
+<button id="go">读取正文</button>
+</form>
+<small>只请求微信公开页面。工具不保存文章记录，不使用个人微信账号。</small>
+<p id="message" role="status" aria-live="polite"></p>
+<article id="result" hidden>
+<h2 id="title"></h2><div id="meta"></div><div id="warnings"></div>
+<div id="buttons"><button id="copy">复制正文</button><button id="save">保存 TXT</button><a id="source" target="_blank" rel="noreferrer">查看原文</a></div>
+<div id="text"></div>
+</article>
+<details><summary>怎么在 AI 对话中使用？</summary>
+<p>在已连接「贴读」的会话中发送公开文章链接，或明确要求 AI 使用 read_wechat_article 读到末段再回答。AI 客户端可能要求确认。</p>
+<p>如果微信只返回验证、付费、登录或跳转页面，工具会停止并说明原因。图片保留位置，不识别图中文字。请只处理有权使用的内容。</p>
+</details>
+</main>
+<script>
+/* INSERT_URL_GUARD */
+const $=id=>document.getElementById(id);
+let revision=0, controller, draft='';
+function reset(){
+  revision++;controller?.abort();$('go').disabled=false;$('go').textContent='读取正文';
+  $('result').hidden=true;$('message').textContent='';$('message').className='';
+  for(const id of ['title','text','meta','warnings'])$(id).textContent='';
+  $('source').removeAttribute('href');$('copy').textContent='复制正文';draft='';
+}
+$('url').oninput=reset;
+$('form').onsubmit=async e=>{
+  e.preventDefault();reset();const ticket=revision;
+  let url;
+  const fail=m=>{$('message').className='error';$('message').textContent=m;};
+  try{url=cleanLink($('url').value);}catch{return fail('请使用公开公众号图文链接，不要粘贴预览链接或带身份信息的地址。');}
+  $('url').value=url;
+  $('go').disabled=true;$('go').textContent='读取中…';controller=new AbortController();
+  try{
+    const r=await fetch('/read',{method:'POST',headers:{'content-type':'application/json','x-tiedu':'preview'},body:JSON.stringify({url}),signal:controller.signal});
+    const a=await r.json();if(ticket!==revision)return;
+    if(a.status!=='ok')return fail(a.message||'没有收到文章。请确认登录及访问权限。');
+    if(!a.text||a.next_cursor||!/^https:\/\/mp\.weixin\.qq\.com\/s[/?]/.test(a.url))return fail('无法确认本次结果，已停止展示。');
+    $('title').textContent=a.title||'微信公众号文章';
+    $('meta').textContent=[a.account,a.author,a.published,a.characters+' 字符',a.images+' 张图',
+      a.views==='match'?'两份正文一致':a.views==='dom_only'?'仅核对到页面正文':'仅取得内嵌正文'].filter(Boolean).join(' · ');
+    $('warnings').textContent=a.warnings.join(' ');$('text').textContent=a.text;
+    $('source').href=a.url;draft=[$('title').textContent,a.account,a.url,'',a.text].join('\n');$('result').hidden=false;
+    $('message').textContent='已读取文字，请核对末段。';
+  }catch{if(ticket===revision)fail('请求未完成。请检查连接或刷新页面。');}
+  finally{if(ticket===revision){$('go').disabled=false;$('go').textContent='读取正文';}}
+};
+$('copy').onclick=async()=>{const t=revision;try{await navigator.clipboard.writeText(draft);if(t===revision)$('copy').textContent='已复制';}catch{if(t!==revision)return;const range=document.createRange();range.selectNodeContents($('text'));getSelection().removeAllRanges();getSelection().addRange(range);$('message').textContent='正文已选中，请手动复制。';}};
+$('save').onclick=()=>{const a=document.createElement('a');a.download='wechat-article.txt';a.href=URL.createObjectURL(new Blob([draft],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);};
+</script>
+</body>
+</html>
